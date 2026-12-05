@@ -1,0 +1,18 @@
+# Flowboard
+
+> Flowboard is a simple Kanban board web app for organizing tasks across four columns: Backlog, In Progress, In Review and Done.
+
+Flowboard is a private, sign-in-only app. Each user's boards belong to their own account and are not publicly visible. The only public page is the sign-in page, which describes the app.
+
+## What it does
+
+- Create, rename and delete boards.
+- Add cards with a description, priority (High, Medium, Low), assignee and due date. Overdue and due-soon cards are highlighted.
+- Drag cards between columns and reorder them, or move them with buttons in the card dialog.
+- Search and filter a board by text, assignee or priority.
+- Changes sync live across open browser tabs. Light and dark themes are supported.
+- Sign in with email and password or a magic link.
+
+## Not included
+
+- No public boards, sharing or team collaboration yet. Every board is visible only to its owner.

@@ -292,13 +292,16 @@ export default function Board({ boardId }: { boardId: string }) {
 
   return (
     <>
+      <main className="board-page">
       <SubNavbar>
-        <a className="crumb-link text-body-md-strong text-muted" href="#/boards">
-          Boards
-        </a>
-        <span className="text-body-md text-muted" aria-hidden="true">
-          /
-        </span>
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <a className="crumb-link text-body-md-strong text-muted" href="#/boards">
+            Boards
+          </a>
+          <span className="text-body-md text-muted" aria-hidden="true">
+            /
+          </span>
+        </nav>
         {editingName ? (
           <input
             className="board-title-input text-heading-xl"
@@ -352,7 +355,7 @@ export default function Board({ boardId }: { boardId: string }) {
           This board doesn’t exist or was deleted. <a href="#/boards">Back to boards</a>
         </p>
       ) : (
-        <main className="board-columns">
+        <div className="board-columns">
           {COLUMNS.map((col) => (
             <Column
               key={col.id}
@@ -366,8 +369,9 @@ export default function Board({ boardId }: { boardId: string }) {
               onAddCard={(column) => setModal({ mode: "new", column })}
             />
           ))}
-        </main>
+        </div>
       )}
+      </main>
       <ToastStack toasts={toasts} onAction={undoDelete} onDismiss={dismissToast} />
       {modal.mode !== "closed" && (
         <CardModal

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="630" fill="#f9fafb"/>
+  <rect x="64" y="64" width="72" height="72" rx="16" fill="#0369a1"/>
+  <g transform="translate(64 64) scale(3)"><path d="M9 17V7M9 17C9 18.1 8.1 19 7 19H5C3.9 19 3 18.1 3 17V7C3 5.9 3.9 5 5 5H7C8.1 5 9 5.9 9 7M9 17C9 18.1 9.9 19 11 19H13C14.1 19 15 18.1 15 17M9 7C9 5.9 9.9 5 11 5H13C14.1 5 15 5.9 15 7M15 17V7M15 17C15 18.1 15.9 19 17 19H19C20.1 19 21 18.1 21 17V7C21 5.9 20.1 5 19 5H17C15.9 5 15 5.9 15 7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text x="156" y="116" font-size="44" font-weight="700" fill="#0a0a0a">Flowboard</text>
+  <text x="64" y="232" font-size="68" font-weight="700" fill="#0a0a0a">Simple Kanban boards</text>
+  <text x="64" y="308" font-size="68" font-weight="700" fill="#0a0a0a">for your tasks</text>
+  <text x="64" y="370" font-size="30" fill="#4b5563">Backlog, In Progress, In Review and Done.</text>
+  <!-- four column preview -->
+  <g>
+    <rect x="64" y="420" width="253" height="190" rx="14" fill="#f3f4f6"/>
+    <rect x="80" y="468" width="221" height="40" rx="9" fill="#fff"/>
+    <rect x="80" y="520" width="221" height="40" rx="9" fill="#fff"/>
+    <text x="80" y="450" font-size="20" font-weight="600" fill="#0a0a0a">Backlog</text>
+    <rect x="337" y="420" width="253" height="190" rx="14" fill="#f3f4f6"/>
+    <rect x="353" y="468" width="221" height="40" rx="9" fill="#fff"/>
+    <text x="353" y="450" font-size="20" font-weight="600" fill="#0a0a0a">In Progress</text>
+    <rect x="610" y="420" width="253" height="190" rx="14" fill="#f3f4f6"/>
+    <rect x="626" y="468" width="221" height="40" rx="9" fill="#fff"/>
+    <text x="626" y="450" font-size="20" font-weight="600" fill="#0a0a0a">In Review</text>
+    <rect x="883" y="420" width="253" height="190" rx="14" fill="#f3f4f6"/>
+    <rect x="899" y="468" width="221" height="40" rx="9" fill="#fff"/>
+    <rect x="899" y="520" width="221" height="40" rx="9" fill="#fff"/>
+    <text x="899" y="450" font-size="20" font-weight="600" fill="#0a0a0a">Done</text>
+  </g>
+</svg>

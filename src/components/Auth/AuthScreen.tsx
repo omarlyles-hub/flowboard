@@ -20,17 +20,17 @@ const SUBMIT_LABEL: Record<Tab, string> = {
 
 function Shell({ subtitle, children }: { subtitle: string; children: React.ReactNode }) {
   return (
-    <div className="auth">
+    <main className="auth">
       <div className="auth__theme">
         <ThemeSwitch />
       </div>
       <div className="auth__brand">
         <Logo size={48} />
-        <h1 className="text-heading-xl-strong">FlowBoard</h1>
+        <h1 className="text-heading-xl-strong">Flowboard</h1>
         <p className="text-body-sm text-muted">{subtitle}</p>
       </div>
       <div className="auth__card">{children}</div>
-    </div>
+    </main>
   );
 }
 

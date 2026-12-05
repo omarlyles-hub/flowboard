@@ -3,7 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Flowboard</title>
+    <title>Flowboard – Simple Kanban task boards</title>
+    <meta
+      name="description"
+      content="Flowboard is a simple Kanban board app. Organize tasks across Backlog, In Progress, In Review and Done, with priorities, assignees and due dates."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="application-name" content="Flowboard" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f9fafb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Social previews. Absolute URLs (canonical, og:url, og:image) are added at build time
+         from VITE_SITE_URL; see vite.config.ts. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Flowboard" />
+    <meta property="og:title" content="Flowboard – Simple Kanban task boards" />
+    <meta
+      property="og:description"
+      content="Organize tasks across Backlog, In Progress, In Review and Done, with priorities, assignees and due dates."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:title" content="Flowboard – Simple Kanban task boards" />
+    <meta
+      name="twitter:description"
+      content="Organize tasks across Backlog, In Progress, In Review and Done, with priorities, assignees and due dates."
+    />
+
+    <!-- Structured data for search engines and AI assistants. Only facts that are true today. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Flowboard",
+        "description": "Flowboard is a simple Kanban board web app for organizing tasks across Backlog, In Progress, In Review and Done columns, with priorities, assignees and due dates.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any (web browser)"
+      }
+    </script>
+
     <script>
       // Apply saved/system theme before first paint to avoid a light flash.
       try {
@@ -14,9 +55,42 @@
         document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
+    <style>
+      /* Crawlable page content shown until the app loads; React replaces it on startup. */
+      .boot { max-width: 40rem; margin: 0 auto; padding: var(--space-8, 32px) var(--space-4, 16px); color: var(--text); font-family: var(--font-sans, system-ui, sans-serif); }
+      .boot h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+      .boot h2 { margin: 24px 0 8px; font-size: 18px; line-height: 28px; }
+      .boot p, .boot li { font-size: 16px; line-height: 24px; }
+      .boot ul, .boot ol { margin: 0; padding-left: 1.25rem; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="boot">
+        <h1>Flowboard</h1>
+        <p>
+          Flowboard is a simple Kanban board app for organizing tasks and projects. Create boards, add cards, and move
+          them across four columns: Backlog, In Progress, In Review and Done.
+        </p>
+        <h2>What you can do</h2>
+        <ul>
+          <li>Create as many boards as you need and rename or delete them any time.</li>
+          <li>Add cards with a description, priority, assignee and due date. Overdue and due-soon cards stand out.</li>
+          <li>Drag cards between columns and reorder them, or move them with buttons.</li>
+          <li>Search and filter a board by text, assignee or priority.</li>
+          <li>Changes appear instantly across your open tabs, in light or dark theme.</li>
+        </ul>
+        <h2>How it works</h2>
+        <ol>
+          <li>Create an account with email and password, or sign in with a magic link.</li>
+          <li>Create a board and add your first cards.</li>
+          <li>Move cards across the columns as work progresses.</li>
+        </ol>
+        <h2>Private by default</h2>
+        <p>Your boards belong to your account and are only visible to you.</p>
+        <noscript><p>Flowboard needs JavaScript turned on to sign in and manage boards.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

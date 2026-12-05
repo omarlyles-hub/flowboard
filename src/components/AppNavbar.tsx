@@ -11,15 +11,15 @@ export default function AppNavbar({ email, onSignOut }: Props) {
   return (
     <Navbar
       start={
-        <>
+        <nav className="navbar-nav" aria-label="Main">
           <a className="brand-link" href="#/boards" onClick={() => navigate("/boards")}>
             <Logo />
-            <span className="text-body-md">FlowBoard</span>
+            <span className="text-body-md">Flowboard</span>
           </a>
           <a className="nav-link text-body-md" href="#/boards">
             Boards
           </a>
-        </>
+        </nav>
       }
       end={
         <>
