@@ -11,6 +11,7 @@ export interface CardRow {
   due_date: string | null;
   column_id: ColumnId;
   created_at: string;
+  position: number;
 }
 
 export function rowToCard(r: CardRow): Card {
@@ -24,6 +25,7 @@ export function rowToCard(r: CardRow): Card {
     dueDate: r.due_date ?? "",
     column: r.column_id,
     createdAt: r.created_at,
+    position: r.position,
   };
 }
 
@@ -38,16 +40,19 @@ function cardToRow(c: Card): CardRow {
     due_date: c.dueDate || null,
     column_id: c.column,
     created_at: c.createdAt,
+    position: c.position,
   };
 }
 
-export const byCreatedAt = (a: Card, b: Card) => a.createdAt.localeCompare(b.createdAt);
+/** Display order: by position within a column, oldest first when positions tie. */
+export const byPosition = (a: Card, b: Card) => a.position - b.position || a.createdAt.localeCompare(b.createdAt);
 
 export async function fetchCards(boardId: string): Promise<Card[]> {
   const { data, error } = await supabase
     .from("cards")
     .select("*")
     .eq("board_id", boardId)
+    .order("position", { ascending: true })
     .order("created_at", { ascending: true });
   if (error) throw error;
   return (data as CardRow[]).map(rowToCard);
@@ -60,7 +65,7 @@ export async function insertCard(card: Card): Promise<void> {
 
 export async function updateCardFields(
   id: string,
-  fields: Partial<Pick<Card, "title" | "description" | "assignee" | "priority" | "dueDate" | "column">>
+  fields: Partial<Pick<Card, "title" | "description" | "assignee" | "priority" | "dueDate" | "column" | "position">>
 ): Promise<void> {
   const patch: Partial<CardRow> = {};
   if (fields.title !== undefined) patch.title = fields.title;
@@ -69,6 +74,7 @@ export async function updateCardFields(
   if (fields.priority !== undefined) patch.priority = fields.priority;
   if (fields.dueDate !== undefined) patch.due_date = fields.dueDate || null;
   if (fields.column !== undefined) patch.column_id = fields.column;
+  if (fields.position !== undefined) patch.position = fields.position;
   const { error } = await supabase.from("cards").update(patch).eq("id", id);
   if (error) throw error;
 }

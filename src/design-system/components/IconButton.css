@@ -2,6 +2,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 32px; /* WCAG 2.5.8 target size is 24px minimum; the icon itself stays 20px */
+  min-height: 32px;
   padding: 0;
   border: none;
   border-radius: var(--radius-sm);

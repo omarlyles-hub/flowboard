@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { announce } from "../../lib/announce";
+import { usePageTitle } from "../../lib/usePageTitle";
 import { Button, Menu, Tile } from "../../design-system";
 import { supabase } from "../../lib/supabase";
 import { byNewest, createBoard, deleteBoard, fetchBoards, renameBoard, rowToBoard } from "../../lib/boards";
@@ -18,6 +20,13 @@ export default function BoardsDashboard() {
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<Board | null>(null);
   const [deleting, setDeleting] = useState<Board | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  usePageTitle("My Boards");
+  // Move focus to the heading on arrival so screen readers announce the new page.
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,6 +67,7 @@ export default function BoardsDashboard() {
     await renameBoard(renaming.id, name);
     setBoards((bs) => bs.map((b) => (b.id === renaming.id ? { ...b, name } : b)));
     setRenaming(null);
+    announce(`Board renamed to ${name}`);
   };
 
   const handleDelete = async () => {
@@ -65,12 +75,15 @@ export default function BoardsDashboard() {
     await deleteBoard(deleting.id);
     setBoards((bs) => bs.filter((b) => b.id !== deleting.id));
     setDeleting(null);
+    announce(`Deleted board “${deleting.name}”`);
   };
 
   return (
     <main className="page-container">
       <div className="page-header">
-        <h1 className="text-heading-xl">My Boards</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-heading-xl">
+          My Boards
+        </h1>
         <Button variant="accent" icon="plus" onClick={() => setCreating(true)}>
           New Board
         </Button>

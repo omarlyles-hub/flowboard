@@ -4,10 +4,12 @@ import type { ToastItem } from "../../design-system";
 import { COLUMNS } from "../../types";
 import type { Board as BoardType, Card, CardDraft, ColumnId } from "../../types";
 import { supabase } from "../../lib/supabase";
+import { announce } from "../../lib/announce";
+import { usePageTitle } from "../../lib/usePageTitle";
 import { fetchBoard, renameBoard, rowToBoard } from "../../lib/boards";
 import type { BoardRow } from "../../lib/boards";
 import {
-  byCreatedAt,
+  byPosition,
   deleteCardById,
   fetchCards,
   insertCard,
@@ -17,13 +19,20 @@ import {
 import type { CardRow } from "../../lib/cards";
 import Column from "./Column";
 import CardModal from "./CardModal";
+import FilterBar, { NO_FILTERS, UNASSIGNED, isFiltering } from "./FilterBar";
+import type { Filters } from "./FilterBar";
+
+// Cards are ordered by a numeric position. New cards go GAP below the last one; a dropped card
+// takes the midpoint of its neighbours. If two neighbours get closer than MIN_GAP the column is renumbered.
+const GAP = 1000;
+const MIN_GAP = 0.001;
 
 type ModalState =
   | { mode: "closed" }
   | { mode: "new"; column: ColumnId }
   | { mode: "edit"; card: Card };
 
-const upsertLocal = (cs: Card[], card: Card) => [...cs.filter((c) => c.id !== card.id), card].sort(byCreatedAt);
+const upsertLocal = (cs: Card[], card: Card) => [...cs.filter((c) => c.id !== card.id), card].sort(byPosition);
 
 export default function Board({ boardId }: { boardId: string }) {
   const [board, setBoard] = useState<BoardType | null>(null);
@@ -37,6 +46,15 @@ export default function Board({ boardId }: { boardId: string }) {
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const cancelRename = useRef(false);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const wasFiltering = useRef(false);
+
+  usePageTitle(notFound ? "Board not found" : (board?.name ?? "Board"));
+  // After the board loads, move focus to its heading so screen readers announce the new page.
+  useEffect(() => {
+    if (!loading) headingRef.current?.focus({ preventScroll: true });
+  }, [loading, boardId]);
 
   const reload = useCallback(async () => {
     setCards(await fetchCards(boardId));
@@ -112,6 +130,7 @@ export default function Board({ boardId }: { boardId: string }) {
     if (cancelRename.current || !board || !name || name === board.name) return;
     const previous = board.name;
     setBoard({ ...board, name });
+    announce(`Board renamed to ${name}`);
     renameBoard(board.id, name).catch((e) => {
       setBoard((b) => (b ? { ...b, name: previous } : b));
       setError(e instanceof Error ? e.message : "Could not rename the board");
@@ -137,6 +156,7 @@ export default function Board({ boardId }: { boardId: string }) {
       const id = modal.card.id;
       setCards((cs) => cs.map((c) => (c.id === id ? { ...c, ...draft } : c)));
       void run(() => updateCardFields(id, draft));
+      announce(`Saved “${draft.title}”`);
     } else if (modal.mode === "new") {
       const card: Card = {
         ...draft,
@@ -144,9 +164,11 @@ export default function Board({ boardId }: { boardId: string }) {
         boardId,
         column: modal.column,
         createdAt: new Date().toISOString(),
+        position: Math.max(0, ...fullColumn(modal.column).map((c) => c.position)) + GAP,
       };
       setCards((cs) => upsertLocal(cs, card));
       void run(() => insertCard(card));
+      announce(`Added “${card.title}” to ${COLUMNS.find((c) => c.id === card.column)?.label}`);
     }
     setModal({ mode: "closed" });
   };
@@ -180,12 +202,93 @@ export default function Board({ boardId }: { boardId: string }) {
     dismissToast(toastId);
   };
 
-  const moveCard = (id: string, column: ColumnId) => {
-    const card = cards.find((c) => c.id === id);
-    if (!card || card.column === column) return;
-    setCards((cs) => cs.map((c) => (c.id === id ? { ...c, column } : c)));
-    void run(() => updateCardFields(id, { column }));
+  // --- Filtering ---
+  const filtering = isFiltering(filters);
+  const matches = (c: Card) => {
+    const q = filters.query.trim().toLowerCase();
+    if (q && !`${c.title} ${c.description} ${c.assignee}`.toLowerCase().includes(q)) return false;
+    if (filters.assignee === UNASSIGNED && c.assignee) return false;
+    if (filters.assignee && filters.assignee !== UNASSIGNED && c.assignee.toLowerCase() !== filters.assignee.toLowerCase())
+      return false;
+    if (filters.priority && c.priority !== filters.priority) return false;
+    return true;
   };
+  const shownCards = cards.filter(matches);
+  const assignees = [...new Map(cards.filter((c) => c.assignee).map((c) => [c.assignee.toLowerCase(), c.assignee])).values()].sort(
+    (a, b) => a.localeCompare(b)
+  );
+
+  // Tell screen readers how many cards a search or filter left (settles 0.5s after typing stops).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (filtering) announce(`Showing ${shownCards.length} of ${cards.length} cards`);
+      else if (wasFiltering.current) announce(`Filters cleared. ${cards.length} cards`);
+      wasFiltering.current = filtering;
+    }, 500);
+    return () => clearTimeout(t);
+  }, [filtering, shownCards.length, cards.length]);
+
+  // --- Ordering ---
+  const announceMove = (card: Card, column: ColumnId, index: number, total: number) =>
+    announce(`Moved “${card.title}” to ${COLUMNS.find((c) => c.id === column)?.label}, position ${index + 1} of ${total}`);
+  const fullColumn = (column: ColumnId) => cards.filter((c) => c.column === column); // always sorted by position
+
+  // Renumber a whole column (rare: only when two neighbours have run out of room between them).
+  const renumberColumn = (card: Card, column: ColumnId, afterId: string | undefined) => {
+    const rest = fullColumn(column).filter((c) => c.id !== card.id);
+    const at = afterId ? rest.findIndex((c) => c.id === afterId) + 1 : 0;
+    const ordered = [...rest.slice(0, at), { ...card, column }, ...rest.slice(at)].map((c, i) => ({
+      ...c,
+      position: (i + 1) * GAP,
+    }));
+    setCards((cs) => ordered.reduce(upsertLocal, cs));
+    void run(async () => {
+      await Promise.all(ordered.map((c) => updateCardFields(c.id, { column: c.column, position: c.position })));
+    });
+  };
+
+  // Put a card at `index` among `list` (the cards it can be placed between, excluding the card itself).
+  const placeCard = (id: string, column: ColumnId, index: number, list: Card[]) => {
+    const card = cards.find((c) => c.id === id);
+    if (!card) return;
+    const others = list.filter((c) => c.id !== id);
+    const i = Math.max(0, Math.min(index, others.length));
+    const before = others[i - 1];
+    const after = others[i];
+    // Already sitting between those neighbours: nothing to save.
+    if (
+      card.column === column &&
+      (!before || before.position < card.position) &&
+      (!after || card.position < after.position)
+    )
+      return;
+    announceMove(card, column, i, others.length + 1);
+    if (before && after && after.position - before.position < MIN_GAP) {
+      renumberColumn(card, column, before.id);
+      return;
+    }
+    const position =
+      before && after ? (before.position + after.position) / 2 : before ? before.position + GAP : after ? after.position - GAP : GAP;
+    setCards((cs) => upsertLocal(cs, { ...card, column, position }));
+    void run(() => updateCardFields(id, { column, position }));
+  };
+
+  // Drag and drop: the drop spot is among the cards currently shown in that column.
+  const dropCard = (id: string, column: ColumnId, index: number) =>
+    placeCard(id, column, index, shownCards.filter((c) => c.column === column));
+  // The Move controls in the card dialog work on the whole column, ignoring filters.
+  const moveToColumn = (id: string, column: ColumnId) => placeCard(id, column, Number.MAX_SAFE_INTEGER, fullColumn(column));
+  const shiftCard = (id: string, direction: -1 | 1) => {
+    const card = cards.find((c) => c.id === id);
+    if (!card) return;
+    const list = fullColumn(card.column);
+    const target = list.findIndex((c) => c.id === id) + direction;
+    if (target >= 0 && target < list.length) placeCard(id, card.column, target, list);
+  };
+
+  const editingCard = modal.mode === "edit" ? (cards.find((c) => c.id === modal.card.id) ?? modal.card) : undefined;
+  const editingList = editingCard ? fullColumn(editingCard.column) : [];
+  const editingIndex = editingCard ? editingList.findIndex((c) => c.id === editingCard.id) : -1;
 
   return (
     <>
@@ -215,7 +318,7 @@ export default function Board({ boardId }: { boardId: string }) {
             }}
           />
         ) : (
-          <h1 className="text-heading-xl">
+          <h1 ref={headingRef} tabIndex={-1} className="text-heading-xl">
             {notFound || !board ? (
               notFound ? "Board not found" : ""
             ) : (
@@ -227,10 +330,13 @@ export default function Board({ boardId }: { boardId: string }) {
         )}
         {board && !notFound && (
           <span className="text-body-sm text-muted">
-            {cards.length} {cards.length === 1 ? "card" : "cards"} · {cards.filter((c) => c.column === "done").length} done
+            {filtering
+              ? `Showing ${shownCards.length} of ${cards.length} cards`
+              : `${cards.length} ${cards.length === 1 ? "card" : "cards"} · ${cards.filter((c) => c.column === "done").length} done`}
           </span>
         )}
       </SubNavbar>
+      {!loading && !notFound && <FilterBar filters={filters} assignees={assignees} onChange={setFilters} />}
       {error && (
         <div className="banner banner--error" role="alert">
           <span>{error}</span>
@@ -252,8 +358,10 @@ export default function Board({ boardId }: { boardId: string }) {
               key={col.id}
               id={col.id}
               label={col.label}
-              cards={cards.filter((c) => c.column === col.id)}
-              onDropCard={moveCard}
+              cards={shownCards.filter((c) => c.column === col.id)}
+              totalCount={fullColumn(col.id).length}
+              filtering={filtering}
+              onDropCard={dropCard}
               onOpenCard={(card) => setModal({ mode: "edit", card })}
               onAddCard={(column) => setModal({ mode: "new", column })}
             />
@@ -269,6 +377,11 @@ export default function Board({ boardId }: { boardId: string }) {
               : `New card in ${COLUMNS.find((c) => c.id === modal.column)?.label ?? "board"}`
           }
           card={modal.mode === "edit" ? modal.card : undefined}
+          column={editingCard?.column}
+          canMoveUp={editingIndex > 0}
+          canMoveDown={editingIndex >= 0 && editingIndex < editingList.length - 1}
+          onMoveToColumn={editingCard ? (column) => moveToColumn(editingCard.id, column) : undefined}
+          onShift={editingCard ? (direction) => shiftCard(editingCard.id, direction) : undefined}
           onSave={saveCard}
           onDelete={modal.mode === "edit" ? () => deleteCard(modal.card.id) : undefined}
           onClose={() => setModal({ mode: "closed" })}

@@ -16,7 +16,8 @@ export interface Card {
   priority: Priority;
   dueDate: string; // YYYY-MM-DD
   column: ColumnId;
-  createdAt: string; // ISO timestamp; defines display order
+  createdAt: string; // ISO timestamp
+  position: number; // order within the column (lower = higher up); fractional so cards can be inserted between others
 }
 
 export type CardDraft = Pick<Card, "title" | "description" | "assignee" | "priority" | "dueDate">;

@@ -7,12 +7,26 @@ import AppNavbar from "./components/AppNavbar";
 import BoardsDashboard from "./components/Boards/BoardsDashboard";
 import Board from "./components/Board/Board";
 import Showcase from "./design-system/Showcase";
+import { usePageTitle } from "./lib/usePageTitle";
 
 export default function App() {
   const route = useRoute();
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [recovering, setRecovering] = useState(false);
+
+  // Signed-in pages (boards list, a board) set their own title.
+  usePageTitle(
+    route.name === "design-system"
+      ? "Style guide"
+      : !ready
+        ? "Loading"
+        : session && recovering
+          ? "Choose a new password"
+          : !session
+            ? "Sign in"
+            : null
+  );
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {

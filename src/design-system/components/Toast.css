@@ -23,9 +23,14 @@
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   letter-spacing: var(--tracking-sm);
-  /* fade in on mount, then fade out over the last 300ms of the 5s lifetime */
-  animation: ds-toast-in 0.2s ease-out, ds-toast-out 0.3s ease-in 4.7s forwards;
+  /* fade in on mount, then fade out over the last 300ms of the 10s lifetime */
+  animation: ds-toast-in 0.2s ease-out, ds-toast-out 0.3s ease-in 9.7s forwards;
 }
+/* Freeze the fade-out and the countdown bar while the toast is being used */
+.ds-toast:hover,
+.ds-toast:focus-within,
+.ds-toast:hover .ds-toast__bar,
+.ds-toast:focus-within .ds-toast__bar { animation-play-state: paused; }
 .ds-toast__action {
   padding: 2px var(--space-1);
   border: none;

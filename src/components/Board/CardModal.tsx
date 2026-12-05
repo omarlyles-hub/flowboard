@@ -1,19 +1,36 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button, Input, Modal, ModalActions, Select, Textarea } from "../../design-system";
-import { PRIORITIES } from "../../types";
-import type { Card, CardDraft, Priority } from "../../types";
+import { COLUMNS, PRIORITIES } from "../../types";
+import type { Card, CardDraft, ColumnId, Priority } from "../../types";
 
 interface Props {
   title?: string; // modal heading, e.g. "New card in Backlog"
   card?: Card; // present when editing
+  // Move controls (editing only). They act immediately and don't wait for Save.
+  column?: ColumnId;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  onMoveToColumn?: (column: ColumnId) => void;
+  onShift?: (direction: -1 | 1) => void;
   onSave: (draft: CardDraft) => void;
   onDelete?: () => void;
   onClose: () => void;
 }
 
 /** Figma "AddCardModal": Name, Description, Priority, Due Date, plus Assignee. */
-export default function CardModal({ title: heading = "Card", card, onSave, onDelete, onClose }: Props) {
+export default function CardModal({
+  title: heading = "Card",
+  card,
+  column,
+  canMoveUp,
+  canMoveDown,
+  onMoveToColumn,
+  onShift,
+  onSave,
+  onDelete,
+  onClose,
+}: Props) {
   const [title, setTitle] = useState(card?.title ?? "");
   const [description, setDescription] = useState(card?.description ?? "");
   const [assignee, setAssignee] = useState(card?.assignee ?? "");
@@ -73,6 +90,30 @@ export default function CardModal({ title: heading = "Card", card, onSave, onDel
             onChange={(e) => setDueDate(e.target.value)}
           />
         </div>
+        {card && column && onMoveToColumn && onShift && (
+          <div className="ds-modal__row card-move">
+            <Select
+              label="Column"
+              labelStyle="caps"
+              value={column}
+              onChange={(e) => onMoveToColumn(e.target.value as ColumnId)}
+            >
+              {COLUMNS.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
+            <div className="card-move__buttons">
+              <Button variant="secondary" disabled={!canMoveUp} onClick={() => onShift(-1)}>
+                Move up
+              </Button>
+              <Button variant="secondary" disabled={!canMoveDown} onClick={() => onShift(1)}>
+                Move down
+              </Button>
+            </div>
+          </div>
+        )}
         <ModalActions
           start={
             onDelete && (

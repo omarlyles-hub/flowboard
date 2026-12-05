@@ -29,3 +29,14 @@ h1, h2, h3, p { margin: 0; }
 .text-caption { font-size: var(--text-xs); line-height: var(--leading-xs); }
 .text-label-caps { font-size: var(--text-xs); line-height: var(--leading-xs); letter-spacing: var(--tracking-xs); font-weight: var(--font-weight-medium); text-transform: uppercase; }
 .text-muted { color: var(--text-muted); }
+
+/* Respect the "reduce motion" system setting (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}

@@ -19,7 +19,7 @@
 .ds-control {
   width: 100%;
   padding: 10px var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--text);
@@ -29,7 +29,8 @@
   transition: background var(--duration-fast), border-color var(--duration-fast);
 }
 .ds-control::placeholder { color: var(--text-muted); }
-.ds-control:focus { outline: none; background: var(--focus-fill); border-color: transparent; }
+/* The visible ring is a box-shadow; the transparent outline keeps a ring in Windows forced-colors mode. */
+.ds-control:focus { outline: 2px solid transparent; background: var(--focus-fill); border-color: transparent; }
 .ds-control:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
 .ds-control--textarea { min-height: 80px; padding: var(--space-2) var(--space-3); line-height: var(--leading-md); resize: vertical; }
 select.ds-control { padding-block: 9px; }

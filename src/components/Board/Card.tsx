@@ -1,9 +1,13 @@
+import { useId } from "react";
 import { Badge } from "../../design-system";
 import type { Card as CardType } from "../../types";
+import { dragState } from "./dnd";
 
 interface Props {
   card: CardType;
   onOpen: (card: CardType) => void;
+  /** Show the drop line above this card while another card is dragged over its column. */
+  dropBefore?: boolean;
 }
 
 function parseLocalDate(iso: string): Date {
@@ -45,17 +49,28 @@ function dueLabel(card: CardType, urgency: Urgency): string {
 }
 
 /** Figma "TaskCard", extended with priority, assignee and due date. */
-export default function Card({ card, onOpen }: Props) {
+export default function Card({ card, onOpen, dropBefore }: Props) {
   const urgency = urgencyOf(card);
+  const titleId = useId();
+  const metaId = useId();
   return (
     <article
-      className="task-card"
+      className={`task-card${dropBefore ? " task-card--drop-before" : ""}`}
+      data-card-id={card.id}
       draggable
       tabIndex={0}
-      aria-label={`${card.title}, open to edit`}
+      role="button"
+      // Name = the title; description = priority, assignee, due date and the description marker,
+      // so a screen reader announces them when the card takes focus.
+      aria-labelledby={titleId}
+      aria-describedby={metaId}
       onDragStart={(e) => {
+        dragState.id = card.id;
         e.dataTransfer.setData("text/plain", card.id);
         e.dataTransfer.effectAllowed = "move";
+      }}
+      onDragEnd={() => {
+        dragState.id = null;
       }}
       onClick={() => onOpen(card)}
       onKeyDown={(e) => {
@@ -65,14 +80,17 @@ export default function Card({ card, onOpen }: Props) {
         }
       }}
     >
-      <p className="task-card__title text-body-sm">{card.title}</p>
-      <div className="task-card__meta text-caption text-muted">
+      <p id={titleId} className="task-card__title text-body-sm">
+        {card.title}
+      </p>
+      <div id={metaId} className="task-card__meta text-caption text-muted">
         <Badge variant={card.priority.toLowerCase() as "high" | "medium" | "low"}>{card.priority}</Badge>
         <span>{card.assignee || "Unassigned"}</span>
         <span className={urgency === "none" ? undefined : `task-card__due--${urgency}`}>· {dueLabel(card, urgency)}</span>
         {card.description && (
-          <span className="task-card__note" title="Has a description" aria-label="Has a description">
-            ≡
+          <span className="task-card__note" title="Has a description">
+            <span aria-hidden="true">≡</span>
+            <span className="visually-hidden">Has a description</span>
           </span>
         )}
       </div>

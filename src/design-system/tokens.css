@@ -75,21 +75,23 @@
   --surface-subtle: var(--color-gray-100);
   --surface-hover: var(--color-gray-100);
   --text: var(--color-ink);
-  --text-muted: var(--color-slate-muted);
-  --border: var(--color-black-10);
+  --text-muted: #686878; /* 4.97:1 on the grey column background (was #717182, 4.35:1) */
+  --border: var(--color-black-10); /* decorative dividers only */
   --border-strong: rgba(0, 0, 0, 0.25);
+  --border-input: #85858f; /* form-field edges: 3.65:1 on white (WCAG 1.4.11 needs 3:1) */
 
+  --link: var(--color-sky-700);
   --primary: var(--color-sky-700);
   --primary-hover: var(--color-sky-800);
   --on-primary: var(--color-white);
   --accent: var(--color-violet-500);
   --accent-hover: var(--color-violet-600);
   --on-accent: var(--color-white);
-  --danger: var(--color-red-600);
-  --danger-bg: rgba(212, 24, 61, 0.08);
+  --danger: #c4153a; /* 5.0:1 on its tinted banner (was #d4183d, 4.42:1) */
+  --danger-bg: rgba(196, 21, 58, 0.08);
   --focus-fill: var(--color-indigo-100);
   --focus-ring: var(--color-sky-700);
-  --avatar-bg: var(--color-indigo-500);
+  --avatar-bg: #4f46e5;
   --on-avatar: var(--color-white);
   --overlay: var(--color-black-50);
 
@@ -130,11 +132,13 @@
   --text-muted: #94a3b8;
   --border: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.3);
+  --border-input: #6b7a90; /* 3.73:1 on the dark surface */
 
-  --primary: #0284c7;
-  --primary-hover: #0369a1;
-  --accent: #a15cff;
-  --accent-hover: #8a38f5;
+  --link: #38bdf8; /* 7.6:1 on the dark surface; the button blue is too dark for text here */
+  --primary: #0369a1; /* white text 5.9:1 (was #0284c7, 4.10:1) */
+  --primary-hover: #075985;
+  --accent: #7a28e5; /* white text 6.4:1 (was #a15cff, 3.82:1) */
+  --accent-hover: #6d28d9;
   --danger: #f87171;
   --danger-bg: rgba(248, 113, 113, 0.12);
   --focus-fill: #27305a;

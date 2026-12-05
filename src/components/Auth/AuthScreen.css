@@ -28,7 +28,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--primary);
+  color: var(--link);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   letter-spacing: var(--tracking-sm);

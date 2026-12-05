@@ -20,6 +20,7 @@
   background: var(--surface);
   box-shadow: var(--shadow-modal);
 }
+.ds-modal:focus { outline: none; } /* focus lands here only as a fallback; content inside carries the focus rings */
 .ds-modal__header { display: flex; align-items: center; justify-content: space-between; }
 .ds-modal__form { display: flex; flex-direction: column; gap: var(--space-4); }
 .ds-modal__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
