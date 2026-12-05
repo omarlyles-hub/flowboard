@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import plus from "../../assets/icons/plus-16.svg";
 import upload from "../../assets/icons/upload-24.svg";
 import logo from "../../assets/icons/logo-24.svg";
+import more from "../../assets/icons/more-24.svg";
 import xSlash from "../../assets/icons/x-slash.svg";
 import xBackslash from "../../assets/icons/x-backslash.svg";
 import "./Icon.css";
@@ -12,6 +13,7 @@ const ICONS = {
   plus: { images: [plus], scale: "100%" },
   upload: { images: [upload], scale: "100%" },
   logo: { images: [logo], scale: "100%" },
+  more: { images: [more], scale: "100%" },
   // Figma draws the close icon as two diagonal vectors inset 25% in a 20px box.
   x: { images: [xSlash, xBackslash], scale: "58.33%" },
 } as const;

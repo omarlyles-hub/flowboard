@@ -12,6 +12,8 @@ export { default as Modal, ModalActions } from "./components/Modal";
 export { Logo, Avatar } from "./components/Brand";
 export { Navbar, SubNavbar } from "./components/Navbar";
 export { default as SegmentedControl } from "./components/SegmentedControl";
+export { default as Menu } from "./components/Menu";
+export type { MenuItem } from "./components/Menu";
 export { default as Badge } from "./components/Badge";
 export type { BadgeVariant } from "./components/Badge";
 export { default as Tile } from "./components/Tile";

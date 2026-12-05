@@ -28,3 +28,13 @@ export async function createBoard(name: string): Promise<Board> {
   if (error) throw error;
   return rowToBoard(data as BoardRow);
 }
+
+export async function renameBoard(id: string, name: string): Promise<void> {
+  const { error } = await supabase.from("boards").update({ name }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteBoard(id: string): Promise<void> {
+  const { error } = await supabase.from("boards").delete().eq("id", id);
+  if (error) throw error;
+}

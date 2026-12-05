@@ -46,7 +46,7 @@ export default function Column({ id, label, cards, onDropCard, onOpenCard, onAdd
       <div className="status-column__cards">
         {cards.length === 0 ? (
           <div className="status-column__empty text-body-sm text-muted">
-            <Icon name="upload" size={24} />
+            <Icon name="plus" size={24} />
             <span>Drop a card here or add one below</span>
           </div>
         ) : (

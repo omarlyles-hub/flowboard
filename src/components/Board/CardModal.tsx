@@ -5,6 +5,7 @@ import { PRIORITIES } from "../../types";
 import type { Card, CardDraft, Priority } from "../../types";
 
 interface Props {
+  title?: string; // modal heading, e.g. "New card in Backlog"
   card?: Card; // present when editing
   onSave: (draft: CardDraft) => void;
   onDelete?: () => void;
@@ -12,7 +13,7 @@ interface Props {
 }
 
 /** Figma "AddCardModal": Name, Description, Priority, Due Date, plus Assignee. */
-export default function CardModal({ card, onSave, onDelete, onClose }: Props) {
+export default function CardModal({ title: heading = "Card", card, onSave, onDelete, onClose }: Props) {
   const [title, setTitle] = useState(card?.title ?? "");
   const [description, setDescription] = useState(card?.description ?? "");
   const [assignee, setAssignee] = useState(card?.assignee ?? "");
@@ -26,7 +27,7 @@ export default function CardModal({ card, onSave, onDelete, onClose }: Props) {
   };
 
   return (
-    <Modal title="Card" onClose={onClose}>
+    <Modal title={heading} onClose={onClose}>
       <form className="ds-modal__form" onSubmit={submit}>
         <Input
           label="Name"
@@ -44,9 +45,8 @@ export default function CardModal({ card, onSave, onDelete, onClose }: Props) {
           onChange={(e) => setDescription(e.target.value)}
         />
         <Input
-          label="Assignee"
+          label="Assignee (optional)"
           labelStyle="caps"
-          required
           placeholder="Who is responsible?"
           value={assignee}
           onChange={(e) => setAssignee(e.target.value)}
@@ -63,10 +63,9 @@ export default function CardModal({ card, onSave, onDelete, onClose }: Props) {
             ))}
           </Select>
           <Input
-            label="Due Date"
+            label="Due Date (optional)"
             labelStyle="caps"
             type="date"
-            required
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
           />

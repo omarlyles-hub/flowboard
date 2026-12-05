@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SubNavbar, ToastStack } from "../../design-system";
 import type { ToastItem } from "../../design-system";
 import { COLUMNS } from "../../types";
 import type { Board as BoardType, Card, CardDraft, ColumnId } from "../../types";
 import { supabase } from "../../lib/supabase";
-import { fetchBoard } from "../../lib/boards";
+import { fetchBoard, renameBoard, rowToBoard } from "../../lib/boards";
+import type { BoardRow } from "../../lib/boards";
 import {
   byCreatedAt,
   deleteCardById,
@@ -33,6 +34,9 @@ export default function Board({ boardId }: { boardId: string }) {
   const [modal, setModal] = useState<ModalState>({ mode: "closed" });
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [deleted, setDeleted] = useState<Record<string, Card>>({});
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const cancelRename = useRef(false);
 
   const reload = useCallback(async () => {
     setCards(await fetchCards(boardId));
@@ -75,11 +79,44 @@ export default function Board({ boardId }: { boardId: string }) {
       )
       .subscribe();
 
+    // Follow renames, and notice if this board is deleted from another tab. Deletes can't be
+    // filtered server-side, so match on the id in the payload instead.
+    const boardChannel = supabase
+      .channel(`board-${boardId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "boards" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          if ((payload.old as { id?: string }).id === boardId) setNotFound(true);
+        } else if ((payload.new as BoardRow).id === boardId) {
+          setBoard(rowToBoard(payload.new as BoardRow));
+        }
+      })
+      .subscribe();
+
     return () => {
       cancelled = true;
       supabase.removeChannel(channel);
+      supabase.removeChannel(boardChannel);
     };
   }, [boardId]);
+
+  const startRename = () => {
+    if (!board) return;
+    cancelRename.current = false;
+    setNameDraft(board.name);
+    setEditingName(true);
+  };
+
+  const commitRename = () => {
+    setEditingName(false);
+    const name = nameDraft.trim();
+    if (cancelRename.current || !board || !name || name === board.name) return;
+    const previous = board.name;
+    setBoard({ ...board, name });
+    renameBoard(board.id, name).catch((e) => {
+      setBoard((b) => (b ? { ...b, name: previous } : b));
+      setError(e instanceof Error ? e.message : "Could not rename the board");
+    });
+  };
 
   // Run a server write; on failure show the error and resync from the database.
   const run = async (op: () => Promise<void>) => {
@@ -159,8 +196,39 @@ export default function Board({ boardId }: { boardId: string }) {
         <span className="text-body-md text-muted" aria-hidden="true">
           /
         </span>
-        <h1 className="text-heading-xl">{notFound ? "Board not found" : (board?.name ?? "")}</h1>
-        {board && <span className="text-body-sm text-muted">{COLUMNS.length} columns</span>}
+        {editingName ? (
+          <input
+            className="board-title-input text-heading-xl"
+            aria-label="Board name"
+            autoFocus
+            value={nameDraft}
+            onChange={(e) => setNameDraft(e.target.value)}
+            onFocus={(e) => e.currentTarget.select()}
+            onBlur={commitRename}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+              if (e.key === "Escape") {
+                cancelRename.current = true;
+                e.currentTarget.blur();
+              }
+            }}
+          />
+        ) : (
+          <h1 className="text-heading-xl">
+            {notFound || !board ? (
+              notFound ? "Board not found" : ""
+            ) : (
+              <button type="button" className="board-title" title="Click to rename" onClick={startRename}>
+                {board.name}
+              </button>
+            )}
+          </h1>
+        )}
+        {board && !notFound && (
+          <span className="text-body-sm text-muted">
+            {cards.length} {cards.length === 1 ? "card" : "cards"} · {cards.filter((c) => c.column === "done").length} done
+          </span>
+        )}
       </SubNavbar>
       {error && (
         <div className="banner banner--error" role="alert">
@@ -194,6 +262,11 @@ export default function Board({ boardId }: { boardId: string }) {
       <ToastStack toasts={toasts} onAction={undoDelete} onDismiss={dismissToast} />
       {modal.mode !== "closed" && (
         <CardModal
+          title={
+            modal.mode === "edit"
+              ? "Edit card"
+              : `New card in ${COLUMNS.find((c) => c.id === modal.column)?.label ?? "board"}`
+          }
           card={modal.mode === "edit" ? modal.card : undefined}
           onSave={saveCard}
           onDelete={modal.mode === "edit" ? () => deleteCard(modal.card.id) : undefined}
