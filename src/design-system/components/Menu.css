@@ -1,10 +1,24 @@
 .ds-menu { position: relative; display: inline-flex; }
+.ds-menu__trigger {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 32px; min-height: 32px; padding: 0; border: none; border-radius: var(--radius-pill);
+  background: transparent; color: var(--text);
+}
+.ds-menu__trigger:hover { background: var(--surface-hover); }
+.ds-menu__trigger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ds-menu__header {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3) var(--space-3);
+  margin-bottom: var(--space-1); border-bottom: 1px solid var(--border); font-size: var(--text-sm);
+  line-height: var(--leading-sm); overflow-wrap: anywhere;
+}
+.ds-menu__items { display: flex; flex-direction: column; }
 .ds-menu__list {
   position: absolute;
   top: calc(100% + var(--space-1));
   right: 0;
   z-index: 20;
-  min-width: 140px;
+  min-width: 160px;
+  max-width: 280px;
   display: flex;
   flex-direction: column;
   padding: var(--space-1);

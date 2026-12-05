@@ -8,8 +8,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* Navbar bits */
 .brand-link { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); text-decoration: none; }
-.nav-link { color: var(--text); text-decoration: none; }
-.nav-link:hover, .crumb-link:hover { text-decoration: underline; }
+.crumb-link:hover { text-decoration: underline; }
 .crumb-link { text-decoration: none; }
 .navbar-user { display: inline-flex; }
 .navbar-nav { display: flex; align-items: center; gap: var(--space-6); }
@@ -101,6 +100,15 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Move controls in the card dialog */
 .card-move { align-items: end; }
 .card-move__buttons { display: flex; gap: var(--space-2); }
+.card-move__hint { grid-column: 1 / -1; margin: 0; }
+
+/* "Discard your unsaved changes?" bar in the card dialog */
+.discard-confirm {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm);
+  background: var(--danger-bg); color: var(--danger); font-size: var(--text-sm); line-height: var(--leading-sm);
+}
+.discard-confirm__actions { display: flex; align-items: center; gap: var(--space-3); }
 .task-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .task-card__due--overdue { color: var(--danger); font-weight: var(--font-weight-medium); }
 .task-card__due--soon { color: var(--tone-medium-fg); font-weight: var(--font-weight-medium); }

@@ -7,7 +7,7 @@ export type { IconName } from "./components/Icon";
 export { default as Button } from "./components/Button";
 export type { ButtonVariant } from "./components/Button";
 export { default as IconButton } from "./components/IconButton";
-export { Field, Input, Textarea, Select } from "./components/Field";
+export { Field, Input, PasswordInput, Textarea, Select } from "./components/Field";
 export { default as Modal, ModalActions } from "./components/Modal";
 export { Logo, Avatar } from "./components/Brand";
 export { Navbar, SubNavbar } from "./components/Navbar";

@@ -30,7 +30,31 @@
 }
 .ds-control::placeholder { color: var(--text-muted); }
 /* The visible ring is a box-shadow; the transparent outline keeps a ring in Windows forced-colors mode. */
-.ds-control:focus { outline: 2px solid transparent; background: var(--focus-fill); border-color: transparent; }
+.ds-control:focus { outline: 2px solid transparent; background-color: var(--focus-fill); border-color: transparent; }
 .ds-control:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
 .ds-control--textarea { min-height: 80px; padding: var(--space-2) var(--space-3); line-height: var(--leading-md); resize: vertical; }
-select.ds-control { padding-block: 9px; }
+/* Dropdowns: our own arrow, set well in from the edge (the browser's sits tight against it). */
+select.ds-control {
+  padding-block: 9px;
+  padding-right: 44px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23686878' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px 16px;
+}
+:root[data-theme="dark"] select.ds-control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* Password field with a Show/Hide button inside it */
+.ds-password { position: relative; display: flex; }
+.ds-password__input { padding-right: 72px; }
+.ds-password__toggle {
+  position: absolute; top: 50%; right: var(--space-2); transform: translateY(-50%);
+  padding: var(--space-1) var(--space-2); border: none; border-radius: var(--radius-sm); background: none;
+  color: var(--link); font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: var(--font-weight-medium);
+}
+.ds-password__toggle:hover { text-decoration: underline; }
+.ds-password__toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.ds-field__hint { font-size: var(--text-xs); line-height: var(--leading-xs); letter-spacing: var(--tracking-xs); color: var(--text-muted); }

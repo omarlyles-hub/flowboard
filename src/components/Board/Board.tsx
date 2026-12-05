@@ -381,6 +381,7 @@ export default function Board({ boardId }: { boardId: string }) {
               : `New card in ${COLUMNS.find((c) => c.id === modal.column)?.label ?? "board"}`
           }
           card={modal.mode === "edit" ? modal.card : undefined}
+          assigneeOptions={assignees}
           column={editingCard?.column}
           canMoveUp={editingIndex > 0}
           canMoveDown={editingIndex >= 0 && editingIndex < editingList.length - 1}

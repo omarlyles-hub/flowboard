@@ -1,4 +1,4 @@
-import { Avatar, Button, Logo, Navbar, ThemeSwitch } from "../design-system";
+import { Avatar, Logo, Menu, Navbar, ThemeSwitch } from "../design-system";
 import { navigate } from "../lib/router";
 
 interface Props {
@@ -16,20 +16,22 @@ export default function AppNavbar({ email, onSignOut }: Props) {
             <Logo />
             <span className="text-body-md">Flowboard</span>
           </a>
-          <a className="nav-link text-body-md" href="#/boards">
-            Boards
-          </a>
         </nav>
       }
       end={
         <>
           <ThemeSwitch />
-          <span className="navbar-user" title={email}>
-            <Avatar name={email} />
-          </span>
-          <Button variant="ghost" onClick={onSignOut}>
-            Sign out
-          </Button>
+          <Menu
+            label="Account menu"
+            trigger={<Avatar name={email} size={28} />}
+            header={
+              <>
+                <span className="text-caption text-muted">Signed in as</span>
+                <span>{email}</span>
+              </>
+            }
+            items={[{ label: "Sign out", onSelect: onSignOut }]}
+          />
         </>
       }
     />

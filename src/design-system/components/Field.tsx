@@ -1,4 +1,4 @@
-import { forwardRef, useId } from "react";
+import { forwardRef, useId, useState } from "react";
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import "./Field.css";
 
@@ -80,3 +80,46 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
     );
   }
 );
+
+/** Password input with a Show/Hide button, plus an optional hint line under it (linked for screen readers). */
+export const PasswordInput = forwardRef<
+  HTMLInputElement,
+  Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & ControlBase & { hint?: string }
+>(function PasswordInput({ label, labelStyle, fieldClassName, className, id, hint, ...rest }, ref) {
+  const auto = useId();
+  const inputId = id ?? auto;
+  const hintId = `${inputId}-hint`;
+  const [shown, setShown] = useState(false);
+  const describedBy = [rest["aria-describedby"], hint ? hintId : undefined].filter(Boolean).join(" ") || undefined;
+  return withField(
+    { label, labelStyle, fieldClassName },
+    inputId,
+    <>
+      <div className="ds-password">
+        <input
+          ref={ref}
+          id={inputId}
+          type={shown ? "text" : "password"}
+          className={["ds-control", "ds-password__input", className].filter(Boolean).join(" ")}
+          {...rest}
+          aria-describedby={describedBy}
+        />
+        <button
+          type="button"
+          className="ds-password__toggle"
+          aria-pressed={shown}
+          aria-controls={inputId}
+          onClick={() => setShown((s) => !s)}
+        >
+          {shown ? "Hide" : "Show"}
+          <span className="visually-hidden"> password</span>
+        </button>
+      </div>
+      {hint && (
+        <p id={hintId} className="ds-field__hint">
+          {hint}
+        </p>
+      )}
+    </>
+  );
+});
