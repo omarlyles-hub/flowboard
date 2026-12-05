@@ -33,6 +33,7 @@ export default function CardModal({ title: heading = "Card", card, onSave, onDel
           label="Name"
           autoFocus
           required
+          maxLength={200}
           placeholder="Enter card name..."
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -40,6 +41,7 @@ export default function CardModal({ title: heading = "Card", card, onSave, onDel
         <Textarea
           label="Description"
           labelStyle="caps"
+          maxLength={5000}
           placeholder="Add a description..."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -47,6 +49,7 @@ export default function CardModal({ title: heading = "Card", card, onSave, onDel
         <Input
           label="Assignee (optional)"
           labelStyle="caps"
+          maxLength={100}
           placeholder="Who is responsible?"
           value={assignee}
           onChange={(e) => setAssignee(e.target.value)}

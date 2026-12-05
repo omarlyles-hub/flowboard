@@ -200,6 +200,7 @@ export default function Board({ boardId }: { boardId: string }) {
           <input
             className="board-title-input text-heading-xl"
             aria-label="Board name"
+            maxLength={100}
             autoFocus
             value={nameDraft}
             onChange={(e) => setNameDraft(e.target.value)}

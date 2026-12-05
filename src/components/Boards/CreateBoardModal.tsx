@@ -43,6 +43,7 @@ export default function CreateBoardModal({
           label="Board name"
           autoFocus
           required
+          maxLength={100}
           placeholder="e.g. Product Roadmap"
           value={name}
           onChange={(e) => setName(e.target.value)}
