@@ -1,0 +1,80 @@
+/* App-level layout and feature styles. Colors, type, spacing and radii come from
+   design-system tokens only; reusable pieces live in src/design-system. */
+
+.app { min-height: 100vh; display: flex; flex-direction: column; background: var(--page-bg); }
+.loading { padding: var(--space-8); text-align: center; color: var(--text-muted); }
+
+/* Navbar bits */
+.brand-link { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); text-decoration: none; }
+.nav-link { color: var(--text); text-decoration: none; }
+.nav-link:hover, .crumb-link:hover { text-decoration: underline; }
+.crumb-link { text-decoration: none; }
+.navbar-user { display: inline-flex; }
+
+/* Dashboard */
+.page-container { width: 100%; max-width: 1344px; margin: 0 auto; padding: var(--space-8) var(--space-6); display: flex; flex-direction: column; gap: var(--space-8); }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 308px)); gap: var(--space-4); }
+
+/* Banners */
+.banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--leading-sm); letter-spacing: var(--tracking-sm); }
+.banner--error { background: var(--danger-bg); color: var(--danger); }
+.app > .banner { margin: var(--space-4) var(--space-8) 0; }
+.banner__dismiss { border: none; background: none; color: inherit; font-weight: var(--font-weight-medium); text-decoration: underline; }
+.board-message { padding: var(--space-8); }
+
+/* Board */
+.board-columns {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-6) var(--space-8);
+  overflow-x: auto;
+}
+.status-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 224px;
+  padding: var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  transition: border-color var(--duration-fast);
+}
+.status-column.is-drag-over { border-color: var(--focus-ring); }
+.status-column__header { display: flex; align-items: center; justify-content: space-between; }
+.status-column__cards { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
+.status-column__empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
+  flex: 1; min-height: 120px; padding: 34px var(--space-4); text-align: center;
+  border: 2px dashed var(--border); border-radius: var(--radius-md); background: var(--surface);
+}
+.status-column__add {
+  display: inline-flex; align-items: center; gap: var(--space-2); align-self: flex-start;
+  padding: 0; border: none; background: none; color: var(--text-muted);
+}
+.status-column__add:hover { color: var(--text); }
+.status-column__add:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+.task-card {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: 13px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface); cursor: grab; box-shadow: var(--shadow-card);
+}
+.task-card:active { cursor: grabbing; }
+.task-card:hover { border-color: var(--border-strong); }
+.task-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.task-card__title { word-break: break-word; }
+.task-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+@media (max-width: 720px) {
+  .page-container, .board-columns { padding-inline: var(--space-4); }
+  /* Stack the columns vertically instead of scrolling sideways. */
+  .board-columns { grid-template-columns: 1fr; overflow-x: visible; padding-block: var(--space-4); }
+  .status-column { min-height: 0; }
+  .status-column__empty { min-height: 96px; padding-block: var(--space-6); }
+  .app > .banner { margin-inline: var(--space-4); }
+}

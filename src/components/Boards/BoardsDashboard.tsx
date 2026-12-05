@@ -1,0 +1,84 @@
+import { useEffect, useState } from "react";
+import { Button, Tile } from "../../design-system";
+import { supabase } from "../../lib/supabase";
+import { byNewest, createBoard, fetchBoards, rowToBoard } from "../../lib/boards";
+import type { BoardRow } from "../../lib/boards";
+import { navigate } from "../../lib/router";
+import type { Board } from "../../types";
+import CreateBoardModal from "./CreateBoardModal";
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+export default function BoardsDashboard() {
+  const [boards, setBoards] = useState<Board[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchBoards()
+      .then((b) => !cancelled && setBoards(b))
+      .catch((e) => !cancelled && setError(e instanceof Error ? e.message : "Failed to load boards"))
+      .finally(() => !cancelled && setLoading(false));
+
+    const channel = supabase
+      .channel("boards-changes")
+      .on("postgres_changes", { event: "*", schema: "public", table: "boards" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          const id = (payload.old as { id?: string }).id;
+          if (id) setBoards((bs) => bs.filter((b) => b.id !== id));
+        } else {
+          const board = rowToBoard(payload.new as BoardRow);
+          setBoards((bs) => [...bs.filter((b) => b.id !== board.id), board].sort(byNewest));
+        }
+      })
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const handleCreate = async (name: string) => {
+    try {
+      const board = await createBoard(name);
+      setBoards((bs) => [...bs.filter((b) => b.id !== board.id), board].sort(byNewest));
+      setCreating(false);
+      navigate(`/boards/${board.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not create the board");
+      setCreating(false);
+    }
+  };
+
+  return (
+    <main className="page-container">
+      <div className="page-header">
+        <h1 className="text-heading-xl">My Boards</h1>
+        <Button variant="accent" icon="plus" onClick={() => setCreating(true)}>
+          New Board
+        </Button>
+      </div>
+      {error && (
+        <p className="banner banner--error" role="alert">
+          {error}
+        </p>
+      )}
+      {loading ? (
+        <p className="text-body-sm text-muted">Loading boards…</p>
+      ) : boards.length === 0 ? (
+        <p className="text-body-sm text-muted">No boards yet. Create one to get started.</p>
+      ) : (
+        <div className="tile-grid">
+          {boards.map((b) => (
+            <Tile key={b.id} title={b.name} meta={formatDate(b.createdAt)} onClick={() => navigate(`/boards/${b.id}`)} />
+          ))}
+        </div>
+      )}
+      {creating && <CreateBoardModal onCreate={handleCreate} onClose={() => setCreating(false)} />}
+    </main>
+  );
+}

@@ -1,0 +1,168 @@
+/* ==========================================================================
+   Flowboard design tokens
+   Source: Figma file "FlowBoard Designs (Copy)" (QZF89wsW3Eo4HmX3qkyg2T).
+   Layer 1 = primitives (raw values). Layer 2 = semantic tokens (what
+   components use). Dark theme only re-maps layer 2.
+   ========================================================================== */
+
+:root {
+  /* ---- Primitives: color ---- */
+  --color-white: #ffffff;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-ink: #0a0a0a;
+  --color-slate-muted: #717182;
+  --color-sky-700: #0369a1;
+  --color-sky-800: #075985;
+  --color-violet-500: #8a38f5;
+  --color-violet-600: #7a28e5;
+  --color-indigo-100: #e0e7ff;
+  --color-indigo-500: #6366f1;
+  --color-red-600: #d4183d;
+  --color-black-10: rgba(0, 0, 0, 0.1);
+  --color-black-50: rgba(0, 0, 0, 0.5);
+
+  /* ---- Primitives: typography ---- */
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+
+  --leading-xs: 16px;
+  --leading-sm: 20px;
+  --leading-md: 24px;
+  --leading-lg: 28px;
+  --leading-xl: 32px;
+
+  --tracking-xs: 0.3px;
+  --tracking-sm: -0.1504px;
+  --tracking-md: -0.3125px;
+  --tracking-lg: -0.4395px;
+  --tracking-xl: 0.0703px;
+
+  /* ---- Primitives: space, radius, size ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  --size-control: 44px;
+  --size-navbar: 65px;
+  --size-subnavbar: 69px;
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+
+  /* ---- Semantic: light theme (matches Figma) ---- */
+  color-scheme: light;
+
+  --page-bg: var(--color-gray-50);
+  --surface: var(--color-white);
+  --surface-subtle: var(--color-gray-100);
+  --surface-hover: var(--color-gray-100);
+  --text: var(--color-ink);
+  --text-muted: var(--color-slate-muted);
+  --border: var(--color-black-10);
+  --border-strong: rgba(0, 0, 0, 0.25);
+
+  --primary: var(--color-sky-700);
+  --primary-hover: var(--color-sky-800);
+  --on-primary: var(--color-white);
+  --accent: var(--color-violet-500);
+  --accent-hover: var(--color-violet-600);
+  --on-accent: var(--color-white);
+  --danger: var(--color-red-600);
+  --danger-bg: rgba(212, 24, 61, 0.08);
+  --focus-fill: var(--color-indigo-100);
+  --focus-ring: var(--color-sky-700);
+  --avatar-bg: var(--color-indigo-500);
+  --on-avatar: var(--color-white);
+  --overlay: var(--color-black-50);
+
+  --tone-high-bg: #fee2e2;
+  --tone-high-fg: #b91c1c;
+  --tone-medium-bg: #fef3c7;
+  --tone-medium-fg: #b45309;
+  --tone-low-bg: #dcfce7;
+  --tone-low-fg: #15803d;
+  --tone-success-bg: #dcfce7;
+  --tone-success-fg: #15803d;
+
+  --toast-bg: #111827;
+  --toast-fg: #ffffff;
+  --toast-action: #7dd3fc;
+  --toast-bar: #38bdf8;
+
+  --switch-track: #1f2937;
+  --switch-border: #111827;
+  --switch-knob: #ffffff;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-segment: 0 1px 1.5px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.1);
+  --shadow-form: 0 10px 7.5px rgba(0, 0, 0, 0.1), 0 4px 3px rgba(0, 0, 0, 0.1);
+  --shadow-modal: 0 20px 12.5px rgba(0, 0, 0, 0.1), 0 8px 5px rgba(0, 0, 0, 0.1);
+  --shadow-toast: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- Semantic: dark theme (derived from the Figma palette) ---- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page-bg: #0b1220;
+  --surface: #172033;
+  --surface-subtle: #111a2b;
+  --surface-hover: #1f2b43;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.3);
+
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --accent: #a15cff;
+  --accent-hover: #8a38f5;
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, 0.12);
+  --focus-fill: #27305a;
+  --focus-ring: #38bdf8;
+  --avatar-bg: #6366f1;
+  --overlay: rgba(0, 0, 0, 0.65);
+
+  --tone-high-bg: #4c1d1d;
+  --tone-high-fg: #fca5a5;
+  --tone-medium-bg: #4a3a12;
+  --tone-medium-fg: #fcd34d;
+  --tone-low-bg: #14391f;
+  --tone-low-fg: #86efac;
+  --tone-success-bg: #14391f;
+  --tone-success-fg: #86efac;
+
+  --toast-bg: #e2e8f0;
+  --toast-fg: #0f172a;
+  --toast-action: #0369a1;
+  --toast-bar: #0284c7;
+
+  --switch-track: #0284c7;
+  --switch-border: #7dd3fc;
+  --switch-knob: #f8fafc;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow-form: 0 10px 20px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 20px 30px rgba(0, 0, 0, 0.6);
+  --shadow-toast: 0 4px 12px rgba(0, 0, 0, 0.5);
+}

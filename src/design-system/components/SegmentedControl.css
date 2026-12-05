@@ -1,0 +1,23 @@
+.ds-segmented {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+.ds-segmented__item {
+  flex: 1;
+  padding: var(--space-2) var(--space-6);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+.ds-segmented__item.is-active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-segment); }
+.ds-segmented__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }

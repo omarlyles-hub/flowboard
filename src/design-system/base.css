@@ -1,0 +1,31 @@
+/* Reset + typography utilities. Uses tokens only. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  letter-spacing: var(--tracking-md);
+  color: var(--text);
+  background: var(--page-bg);
+  transition: background var(--duration-base), color var(--duration-base);
+}
+
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+
+/* Typography scale (names mirror Figma text styles) */
+.text-heading-xl { font-size: var(--text-xl); line-height: var(--leading-xl); letter-spacing: var(--tracking-xl); font-weight: var(--font-weight-medium); }
+.text-heading-xl-strong { font-size: var(--text-xl); line-height: var(--leading-xl); letter-spacing: var(--tracking-xl); font-weight: var(--font-weight-semibold); }
+.text-heading-lg { font-size: var(--text-lg); line-height: var(--leading-lg); letter-spacing: var(--tracking-lg); font-weight: var(--font-weight-medium); }
+.text-body-md { font-size: var(--text-md); line-height: var(--leading-md); letter-spacing: var(--tracking-md); }
+.text-body-md-strong { font-size: var(--text-md); line-height: var(--leading-md); letter-spacing: var(--tracking-md); font-weight: var(--font-weight-medium); }
+.text-body-sm { font-size: var(--text-sm); line-height: var(--leading-sm); letter-spacing: var(--tracking-sm); }
+.text-body-sm-strong { font-size: var(--text-sm); line-height: var(--leading-sm); letter-spacing: var(--tracking-sm); font-weight: var(--font-weight-medium); }
+.text-caption { font-size: var(--text-xs); line-height: var(--leading-xs); }
+.text-label-caps { font-size: var(--text-xs); line-height: var(--leading-xs); letter-spacing: var(--tracking-xs); font-weight: var(--font-weight-medium); text-transform: uppercase; }
+.text-muted { color: var(--text-muted); }

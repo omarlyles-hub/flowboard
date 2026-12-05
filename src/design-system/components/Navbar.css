@@ -1,0 +1,21 @@
+.ds-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--size-navbar);
+  padding: 0 var(--space-6);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.ds-navbar__group { display: flex; align-items: center; gap: var(--space-6); min-width: 0; }
+
+.ds-subnavbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-subnavbar);
+  padding: var(--space-4) var(--space-8);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}

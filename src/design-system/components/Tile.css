@@ -1,0 +1,17 @@
+.ds-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: 105px;
+  padding: 25px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+.ds-tile:hover { border-color: var(--border-strong); box-shadow: var(--shadow-card); }
+.ds-tile:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ds-tile__title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

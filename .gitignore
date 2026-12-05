@@ -1,0 +1,15 @@
+# dependencies & build output
+node_modules
+dist
+*.tsbuildinfo
+
+# secrets / local env (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# OS / editor / logs
+.DS_Store
+*.log
+.vscode
+.idea
