@@ -107,12 +107,12 @@ export const PasswordInput = forwardRef<
         <button
           type="button"
           className="ds-password__toggle"
+          aria-label={shown ? "Hide password" : "Show password"} // starts with the visible word, so voice control still works
           aria-pressed={shown}
           aria-controls={inputId}
           onClick={() => setShown((s) => !s)}
         >
           {shown ? "Hide" : "Show"}
-          <span className="visually-hidden"> password</span>
         </button>
       </div>
       {hint && (

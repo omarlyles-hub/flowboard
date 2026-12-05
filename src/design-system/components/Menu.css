@@ -17,8 +17,11 @@
   top: calc(100% + var(--space-1));
   right: 0;
   z-index: 20;
+  /* Size to the content (an absolutely positioned box would otherwise shrink to its 32px button and
+     wrap everything); only very long text, about 35+ characters, reaches the max and wraps. */
+  width: max-content;
   min-width: 160px;
-  max-width: 280px;
+  max-width: min(290px, calc(100vw - 32px));
   display: flex;
   flex-direction: column;
   padding: var(--space-1);

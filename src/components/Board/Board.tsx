@@ -214,9 +214,16 @@ export default function Board({ boardId }: { boardId: string }) {
     return true;
   };
   const shownCards = cards.filter(matches);
-  const assignees = [...new Map(cards.filter((c) => c.assignee).map((c) => [c.assignee.toLowerCase(), c.assignee])).values()].sort(
-    (a, b) => a.localeCompare(b)
-  );
+  // One entry per person, ignoring capitalization. The spelling on the oldest card wins, so the list
+  // doesn't change when cards are reordered.
+  const assignees = (() => {
+    const byName = new Map<string, string>();
+    for (const c of [...cards].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+      const key = c.assignee.toLowerCase();
+      if (c.assignee && !byName.has(key)) byName.set(key, c.assignee);
+    }
+    return [...byName.values()].sort((a, b) => a.localeCompare(b));
+  })();
 
   // Tell screen readers how many cards a search or filter left (settles 0.5s after typing stops).
   useEffect(() => {
